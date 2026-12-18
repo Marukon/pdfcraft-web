@@ -6,6 +6,12 @@
     <title>PdfCraft</title>
     
 <script type="module">
+const pageUrl = new URL(window.location.href);
+if (!pageUrl.searchParams.has('embedded')) {
+  pageUrl.searchParams.set('embedded', '1');
+  history.replaceState(null, '', pageUrl);
+}
+
 import init, * as bindings from './pdfcraft-web-4f567adfec4b02d7.js';
 
 const wasmParts = [
