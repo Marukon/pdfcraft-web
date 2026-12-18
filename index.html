@@ -7,7 +7,39 @@
     
 <script type="module">
 import init, * as bindings from './pdfcraft-web-4f567adfec4b02d7.js';
-const wasm = await init({ module_or_path: './pdfcraft-web-4f567adfec4b02d7_bg.wasm' });
+
+const wasmParts = [
+  ['./pdfcraft-web-4f567adfec4b02d7_bg.part00.wasm', 20971520],
+  ['./pdfcraft-web-4f567adfec4b02d7_bg.part01.wasm', 20971520],
+  ['./pdfcraft-web-4f567adfec4b02d7_bg.part02.wasm', 20971520],
+  ['./pdfcraft-web-4f567adfec4b02d7_bg.part03.wasm', 20971520],
+  ['./pdfcraft-web-4f567adfec4b02d7_bg.part04.wasm', 20971520],
+  ['./pdfcraft-web-4f567adfec4b02d7_bg.part05.wasm', 11736838],
+];
+const totalWasmBytes = wasmParts.reduce((sum, [, size]) => sum + size, 0);
+const wasmBytes = new Uint8Array(totalWasmBytes);
+let byteOffset = 0;
+const partOffsets = wasmParts.map(([, size]) => {
+  const start = byteOffset;
+  byteOffset += size;
+  return start;
+});
+
+await Promise.all(
+  wasmParts.map(async ([url, expectedSize], index) => {
+    const response = await fetch(url, { mode: 'cors', credentials: 'same-origin' });
+    if (!response.ok) {
+      throw new Error(`Failed to fetch Wasm part ${url}: ${response.status} ${response.statusText}`);
+    }
+    const chunk = new Uint8Array(await response.arrayBuffer());
+    if (chunk.byteLength !== expectedSize) {
+      throw new Error(`Unexpected Wasm part size for ${url}: got ${chunk.byteLength}, expected ${expectedSize}`);
+    }
+    wasmBytes.set(chunk, partOffsets[index]);
+  }),
+);
+
+const wasm = await init({ module_or_path: wasmBytes });
 
 
 window.wasmBindings = bindings;
@@ -23,7 +55,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       canvas { width: 100%; height: 100%; display: block; outline: none; }
       @media (prefers-color-scheme: dark) { html, body { background: #19191c; } }
     </style>
-  <link rel="modulepreload" href="./pdfcraft-web-4f567adfec4b02d7.js" crossorigin="anonymous" integrity="sha384-lp11K9VT76gY1V8lpsK7UlHxjsQ5zVcR4REvSB+jNa+facwyJmZZ5+/jIKE4fOQF"><link rel="modulepreload" href="./snippets/eframe-d31a8450ea12dfc1/inline0.js" crossorigin="anonymous" integrity="sha384-uPZQ72BwgZ4v7Km6+UIFbkDDlt7ShGEsAVEHVN/+wZSGFhItJZB83iKMFQXauTSs"><link rel="preload" href="./pdfcraft-web-4f567adfec4b02d7_bg.wasm" crossorigin="anonymous" integrity="sha384-1fKkWerq4VdKoSCFgKZIRrMpycVomOi+RjrQRTYe7kvnhzOHPRFq5yFZyMlIXgDG" as="fetch" type="application/wasm">  <meta name="pdfcraft-ocr-worker" content="./pdfcraft-ocr-worker-d9a7ea5f70977e3a_loader.js" />
+  <link rel="modulepreload" href="./pdfcraft-web-4f567adfec4b02d7.js" crossorigin="anonymous" integrity="sha384-lp11K9VT76gY1V8lpsK7UlHxjsQ5zVcR4REvSB+jNa+facwyJmZZ5+/jIKE4fOQF"><link rel="modulepreload" href="./snippets/eframe-d31a8450ea12dfc1/inline0.js" crossorigin="anonymous" integrity="sha384-uPZQ72BwgZ4v7Km6+UIFbkDDlt7ShGEsAVEHVN/+wZSGFhItJZB83iKMFQXauTSs"><link rel="preload" href="./pdfcraft-web-4f567adfec4b02d7_bg.part00.wasm" crossorigin="anonymous" as="fetch" type="application/wasm"><link rel="preload" href="./pdfcraft-web-4f567adfec4b02d7_bg.part01.wasm" crossorigin="anonymous" as="fetch" type="application/wasm"><link rel="preload" href="./pdfcraft-web-4f567adfec4b02d7_bg.part02.wasm" crossorigin="anonymous" as="fetch" type="application/wasm"><link rel="preload" href="./pdfcraft-web-4f567adfec4b02d7_bg.part03.wasm" crossorigin="anonymous" as="fetch" type="application/wasm"><link rel="preload" href="./pdfcraft-web-4f567adfec4b02d7_bg.part04.wasm" crossorigin="anonymous" as="fetch" type="application/wasm"><link rel="preload" href="./pdfcraft-web-4f567adfec4b02d7_bg.part05.wasm" crossorigin="anonymous" as="fetch" type="application/wasm">  <meta name="pdfcraft-ocr-worker" content="./pdfcraft-ocr-worker-d9a7ea5f70977e3a_loader.js" />
   </head>
   <body>
     <canvas id="pdfcraft"></canvas>
