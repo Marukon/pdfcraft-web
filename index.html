@@ -4,14 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>PdfCraft</title>
+    <link rel="icon" href="data:," />
     
 <script type="module">
-const pageUrl = new URL(window.location.href);
-if (!pageUrl.searchParams.has('embedded')) {
-  pageUrl.searchParams.set('embedded', '1');
-  history.replaceState(null, '', pageUrl);
-}
-
 import init, * as bindings from './pdfcraft-web-4f567adfec4b02d7.js';
 
 const wasmParts = [
